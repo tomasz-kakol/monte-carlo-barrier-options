@@ -17,7 +17,7 @@ Bs = np.array([115, 105]) # p ~ 0.25, 0.5
 
 n = 1
 M = 50000
-reps = 2
+reps = 1000
 
 strats = 10
 simulation_methods = ['CMC', 'SE', 'AE']
@@ -200,7 +200,7 @@ Bs = np.array([120, 110, 105]) # p ~ 0.25, 0.50, 0.75
 
 n = 250
 M = 50000
-reps = 2
+reps = 250
 
 strats = 10
 simulation_methods = ['CMC', 'SE', 'AE']
@@ -333,35 +333,41 @@ for b in range(len(Bs)):
         CMC_final_data[b, c, 0] = np.mean(CMC_estimators_data[:, 0, b, c])
         CMC_final_data[b, c, 1] = b_prices[b] - CMC_final_data[b, c, 0]
         CMC_final_data[b, c, 2] = np.var(CMC_estimators_data[:, 0, b, c])
-        CMC_final_data[b, c, 3] = 1
+        if c == 0:
+            CMC_final_data[b, c, 3] = 1
+        else:
+            CMC_final_data[b, c, 3] = CMC_final_data[b, c, 2] / CMC_final_data[b, 0, 2]
         CMC_final_data[b, c, 4] = np.mean(CMC_estimators_data[:, 1, b, c])
         CMC_final_data[b, c, 5] = CMC_final_data[b, c, 4] * CMC_final_data[b, c, 2]
-        CMC_final_data[b, c, 6] = 1
+        if c == 0:
+            CMC_final_data[b, c, 6] = 1
+        else:
+            CMC_final_data[b, c, 6] = CMC_final_data[b, 0, 5] / CMC_final_data[b, c, 5]
 
         SE_final_data[b, c, 0] = np.mean(SE_estimators_data[:, 0, b, c])
         SE_final_data[b, c, 1] = b_prices[b] - SE_final_data[b, c, 0]
         SE_final_data[b, c, 2] = np.var(SE_estimators_data[:, 0, b, c])
-        SE_final_data[b, c, 3] = SE_final_data[b, c, 2] / CMC_final_data[b, c, 2]
+        SE_final_data[b, c, 3] = SE_final_data[b, c, 2] / CMC_final_data[b, 0, 2]
         SE_final_data[b, c, 4] = np.mean(SE_estimators_data[:, 1, b, c])
         SE_final_data[b, c, 5] = SE_final_data[b, c, 4] * SE_final_data[b, c, 2]
-        SE_final_data[b, c, 6] = CMC_final_data[b, c, 5] / SE_final_data[b, c, 5]
+        SE_final_data[b, c, 6] = CMC_final_data[b, 0, 5] / SE_final_data[b, c, 5]
 
         AE_final_data[b, c, 0] = np.mean(AE_estimators_data[:, 0, b, c])
         AE_final_data[b, c, 1] = b_prices[b] - AE_final_data[b, c, 0]
         AE_final_data[b, c, 2] = np.var(AE_estimators_data[:, 0, b, c])
-        AE_final_data[b, c, 3] = AE_final_data[b, c, 2] / CMC_final_data[b, c, 2]
+        AE_final_data[b, c, 3] = AE_final_data[b, c, 2] / CMC_final_data[b, 0, 2]
         AE_final_data[b, c, 4] = np.mean(AE_estimators_data[:, 1, b, c])
         AE_final_data[b, c, 5] = AE_final_data[b, c, 4] * AE_final_data[b, c, 2]
-        AE_final_data[b, c, 6] = CMC_final_data[b, c, 5] / AE_final_data[b, c, 5]
+        AE_final_data[b, c, 6] = CMC_final_data[b, 0, 5] / AE_final_data[b, c, 5]
 
         for m in range(len(simulation_methods)):
             CV_final_data[b, m, c, 0] = np.mean(CV_estimators_data[:, 0, b, m, c])
             CV_final_data[b, m, c, 1] = b_prices[b] - CV_final_data[b, m, c, 0]
             CV_final_data[b, m, c, 2] = np.var(CV_estimators_data[:, 0, b, m, c])
-            CV_final_data[b, m, c, 3] = CV_final_data[b, m, c, 2] / CMC_final_data[b, c, 2]
+            CV_final_data[b, m, c, 3] = CV_final_data[b, m, c, 2] / CMC_final_data[b, 0, 2]
             CV_final_data[b, m, c, 4] = np.mean(CV_estimators_data[:, 1, b, m, c])
             CV_final_data[b, m, c, 5] = CV_final_data[b, m, c, 4] * CV_final_data[b, m, c, 2]
-            CV_final_data[b, m, c, 6] = CMC_final_data[b, c, 5] / CV_final_data[b, m, c, 5]
+            CV_final_data[b, m, c, 6] = CMC_final_data[b, 0, 5] / CV_final_data[b, m, c, 5]
 
 tabela3_dane = np.vstack((CMC_final_data[0, :, :], SE_final_data[0, :, :], AE_final_data[0, :, :], CV_final_data[0, 0, :, :], CV_final_data[0, 1, :, :], CV_final_data[0, 2, :, :]))
 tabela4_dane = np.vstack((CMC_final_data[1, :, :], SE_final_data[1, :, :], AE_final_data[1, :, :], CV_final_data[1, 0, :, :], CV_final_data[1, 1, :, :], CV_final_data[1, 2, :, :]))
@@ -384,7 +390,7 @@ time_to_maturity = 1
 
 n = 250
 M = 50000
-reps = 2
+reps = 1000
 
 simulation_methods = ['CMC', 'SE', 'AE']
 
@@ -528,7 +534,7 @@ sigmas = [0.05, 0.075, 0.10, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25]
 n = 1
 M = 50000
 strats = 10
-reps = 2
+reps = 250
 
 option_values = np.zeros(len(sigmas))
 for s in range(len(sigmas)):
@@ -649,7 +655,7 @@ rs = [0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14]
 n = 1
 M = 50000
 strats = 10
-reps = 2
+reps = 250
 
 option_values = np.zeros(len(rs))
 for s in range(len(rs)):

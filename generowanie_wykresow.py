@@ -28,7 +28,7 @@ axs[1].set_xlabel('Stopa procentowa')
 axs[1].set_ylim(-0.00005, 0.00085)
 axs[1].legend()
 
-fig.savefig('wykres1')
+fig.savefig('wykres1', dpi=300, bbox_inches="tight")
 
 
 fig, axs = plt.subplots(1, 2, figsize = (15, 5))
@@ -48,7 +48,7 @@ axs[1].set_xlabel('Stopa procentowa')
 axs[1].set_ylim(-0.8, 0.8)
 axs[1].legend(loc = 'lower right')
 
-fig.savefig('wykres2')
+fig.savefig('wykres2', dpi=300, bbox_inches="tight")
 
 
 fig, axs = plt.subplots(1, 2, figsize = (15, 5))
@@ -65,4 +65,4 @@ axs[1].set_ylim(1.35, 4.85)
 axs[1].set_xlabel('Stopa procentowa')
 
 
-fig.savefig('wykres3')
+fig.savefig('wykres3', dpi=300, bbox_inches="tight")

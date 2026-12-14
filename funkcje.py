@@ -3,14 +3,15 @@ from statistics import covariance
 import numpy as np
 import scipy
 
-### Funkcje ceny opcji
+##### Funkcje ceny opcji
 
+# Funkcja wyznaczająca cenę opcji waniliowej
 def vanilla_call_option_price(
-    option_strike: float,
-    time_to_maturity: float,
-    S: float,
-    volatility: float,
-    risk_free_rate: float
+    option_strike: float,        # Cena wykonania
+    time_to_maturity: float,     # Czas do zapadnięcia opcji
+    S: float,                    # Cena aktywa bazowego
+    volatility: float,           # Zmienność
+    risk_free_rate: float        # Stopa procentowa bez ryzyka
 ):   
     
     d1 = (np.log(S / option_strike) + (risk_free_rate + 1/2 * volatility**2) * time_to_maturity) / (volatility * np.sqrt(time_to_maturity))
@@ -23,13 +24,14 @@ def vanilla_call_option_price(
 
 
 
+# Funkcja wyznaczająca cenę opcji z barierą ciągłą
 def barrier_call_option_price(
-    option_barrier: float,
-    option_strike: float,
-    time_to_maturity: float,
-    S: float,
-    volatility: float,
-    risk_free_rate: float
+    option_barrier: float,      # Bariera
+    option_strike: float,       # Cena wykonania
+    time_to_maturity: float,    # Czas do zapadnięcia opcji
+    S: float,                   # Cena aktywa bazowego
+    volatility: float,          # Zmienność
+    risk_free_rate: float       # Stopa procentowa bez ryzyka
 ):
     
     a = (option_barrier / S) ** (-1 + 2 * risk_free_rate / volatility ** 2)
@@ -53,13 +55,14 @@ def barrier_call_option_price(
 
 
 
+# Funkcja wyznaczająca cenę opcji z barierą w momencie zapadnięcia opcji
 def terminal_barrier_call_option_price(
-    option_barrier: float,
-    option_strike: float,
-    time_to_maturity: float,
-    S: float,
-    volatility: float,
-    risk_free_rate: float
+    option_barrier: float,      # Bariera
+    option_strike: float,       # Cena wykonania
+    time_to_maturity: float,    # Czas do zapadnięcia opcji
+    S: float,                   # Cena aktywa bazowego
+    volatility: float,          # Zmienność
+    risk_free_rate: float       # Stopa procentowa bez ryzyka
 ):
     
     d1 = (np.log(S / option_strike) + (risk_free_rate + 1/2 * volatility**2) * time_to_maturity) / (volatility * np.sqrt(time_to_maturity))
@@ -76,12 +79,13 @@ def terminal_barrier_call_option_price(
 
 ### Funkcje prawdopodobieństw trafienia w barierę (ciągła bariera oraz bariera w momencie zapadnięcia)
 
+# Funkcja wyznaczająca prawdopodobieństwo przekroczenia bariery przez proces GBM do momentu zapadalności
 def barrier_hit_probability(
-    B: float,
-    time_to_maturity: float,
-    S: float,
-    volatility: float,
-    risk_free_rate: float  
+    B: float,                   # Bariera
+    time_to_maturity: float,    # Czas do zapadnięcia opcji
+    S: float,                   # Cena aktywa bazowego
+    volatility: float,          # Zmienność
+    risk_free_rate: float       # Stopa procentowa bez ryzyka
 ):
     mu = risk_free_rate - volatility**2 / 2
     a = scipy.stats.norm.cdf((np.log(S/B) + mu * time_to_maturity)/(volatility * np.sqrt(time_to_maturity)))
@@ -89,13 +93,13 @@ def barrier_hit_probability(
     return a + b * (B / S)**(2 * mu / volatility**2)
 
 
-
+# Funkcja wyznaczająca prawdopodobieństwo przekroczenia bariery przez proces GBM w momencie zapadalności
 def terminal_barrier_exceed_prob(
-    S: float,
-    B: float,
-    volatility: float,
-    risk_free_rate: float,
-    time_to_maturity: float
+    B: float,                   # Bariera
+    time_to_maturity: float,    # Czas do zapadnięcia opcji
+    S: float,                   # Cena aktywa bazowego
+    volatility: float,          # Zmienność
+    risk_free_rate: float       # Stopa procentowa bez ryzyka
 ):
     d_barrier = (np.log(S / B) + (risk_free_rate - 0.5 * volatility**2) * time_to_maturity) / (
         volatility * np.sqrt(time_to_maturity)
@@ -106,13 +110,14 @@ def terminal_barrier_exceed_prob(
 
 ### Funkcje symulacji GBM
 
+# Funkcja symulująca M trajektorii GBM z liczbą kroków czasowych n według metody CMC
 def crude_gbm_simulator(
-    S0: float,
-    volatility: float,
-    drift: float,
-    t: float,
-    n: int,
-    M: int
+    S0: float,            # Wartość początkowa 
+    volatility: float,    # Zmienność
+    drift: float,         # Dryf
+    t: float,             # Czas
+    n: int,               # Liczba kroków czasowych
+    M: int                # Liczba trajektorii
 ):
 
     dt = t / n
@@ -124,14 +129,15 @@ def crude_gbm_simulator(
 
 
 
+# Funkcja symulująca M trajektorii GBM z liczbą kroków czasowych n według metody stratyfikacji
 def stratification_gbm_simulator(
-    S0: float,
-    volatility: float,
-    drift: float,
-    t: float,
-    n: int,
-    M: int,
-    num_of_strats: int
+    S0: float,            # Wartość początkowa
+    volatility: float,    # Zmiennośc
+    drift: float,         # Dryf
+    t: float,             # Czas
+    n: int,               # Liczba kroków czasowych
+    M: int,               # Liczba trajektorii
+    num_of_strats: int    # Liczba strat
 ):
 
     if M % num_of_strats != 0:
@@ -161,13 +167,14 @@ def stratification_gbm_simulator(
 
 
 
+# Funkcja symulująca M trajektorii GBM z liczbą kroków czasowych n według metody zmiennych antytetycznych
 def antithetic_gbm_simulator(
-    S0: float,
-    volatility: float,
-    drift: float,
-    t: float,
-    n: int,
-    M: int
+    S0: float,            # Wartość początkowa 
+    volatility: float,    # Zmienność
+    drift: float,         # Dryf
+    t: float,             # Czas
+    n: int,               # Liczba kroków czasowych
+    M: int                # Liczba trajektorii
 ):
 
     if M % 2 != 0:
@@ -186,16 +193,19 @@ def antithetic_gbm_simulator(
 
 ### Funkcje wyznaczania ceny opcji (estymatory)
 
+# Funkcja estymująca wartość opcji barierowej (sprawdza warunek bariery w każdym punkcie trajektorii GBM),
+# dla metod CMC, stratyfikacji i zmiennych antytetycznych
+# działa dla opcji z barierą terminową, jeśli podamy trajektorie z n = 1
 def call_option_value_standard_estimator(
-    S: np.ndarray,
-    option_strike: float,
-    option_barrier: float,
-    volatility: float,
-    risk_free_rate: float,
-    time_to_maturity: float,
-    method: str,
-    broadie_glasserman_correction: bool = False,
-    brownian_bridge_correction: bool = False
+    S: np.ndarray,                                 # Macierz trajektorii GBM
+    option_strike: float,                          # Cena wykonania opcji
+    option_barrier: float,                         # Bariera
+    volatility: float,                             # Zmienność
+    risk_free_rate: float,                         # Stopa procentowa bez ryzyka
+    time_to_maturity: float,                       # Czas do zapadnięcia opcji
+    method: str,                                   # Metoda symulacji (jeśli = 'AE', to zwracamy dodatkowo estymowaną korelacje zmiennych antytetycznych)
+    broadie_glasserman_correction: bool = False,   # Korekta Broadiego-Glassermana
+    brownian_bridge_correction: bool = False       # Korekta Mostem Browna
 ):
 
     if broadie_glasserman_correction and brownian_bridge_correction:
@@ -204,8 +214,8 @@ def call_option_value_standard_estimator(
     if brownian_bridge_correction:
         n = S.shape[1] - 1
 
-        S_start = S[:, :-1]  # kolumny 0 do N-1
-        S_end = S[:, 1:]     # kolumny 1 do N
+        S_start = S[:, :-1]
+        S_end = S[:, 1:]
         safe_paths = np.all(S < option_barrier, axis = 1)
 
         p_safe_intervals = 1.0 - np.exp(-2.0 * np.log(option_barrier / S_start) * np.log(option_barrier / S_end) / ((volatility ** 2) * (time_to_maturity/n)))
@@ -253,20 +263,22 @@ def call_option_value_standard_estimator(
 
 
 
+# Funkcja estymująca wartość opcji barierowej (sprawdza warunek bariery w każdym punkcie trajektorii GBM),
+# dla metody zmiennych kontrolnych, działa dla opcji z barierą terminową, jeśli podamy trajektorie z n = 1
 def call_option_value_control_variate_estimator(
-    S0: float,
-    volatility: float,
-    option_strike: float,
-    option_barrier: float,
-    risk_free_rate: float,
-    time_to_maturity: float,
-    n: int,
-    M: int,
-    simulation_method: str = 'CMC', # 'CMC', 'SE', 'AE'
-    num_of_strats: int = 10,
-    control_variate_type: str = 'maturity_brownian_value', # 'maturity_brownian_value', 'vanilla_option_value'
-    broadie_glasserman_correction: bool = False,
-    brownian_bridge_correction: bool = False,
+    S0: float,                                             # Cena początkowa aktywa bazowego
+    volatility: float,                                     # Zmienność
+    option_strike: float,                                  # Cena wykonania opcji
+    option_barrier: float,                                 # Bariera
+    risk_free_rate: float,                                 # Stopa procentowa bez ryzyka
+    time_to_maturity: float,                               # Czas do zapadnięcia opcji
+    n: int,                                                # Liczba kroków czasowych (w GBM)
+    M: int,                                                # Liczba trajektorii GBM
+    simulation_method: str = 'CMC',                        # Metoda symulacji GBM (dopuszczalne: 'CMC', 'SE', 'AE')
+    num_of_strats: int = 10,                               # Liczba strat w metodzie stratyfikacji
+    control_variate_type: str = 'maturity_brownian_value', # Typ zmiennej kontrolnej (dopuszczalne: 'maturity_brownian_value', 'maturity_asset_value', 'vanilla_option_value')
+    broadie_glasserman_correction: bool = False,           # Korekta Broadiego-Glassermana
+    brownian_bridge_correction: bool = False,              # Korekta Mostem Browna
 
 ):
 
@@ -464,18 +476,20 @@ def call_option_value_control_variate_estimator(
 
 ### Metoda LSMC
 
+# Funkcja wyznaczająca cenę amerykańskiej opcji barierowej według metody Longstaffa-Schwarza,
+# dla funkcji bazowych: 1, x, x^2, x^3
 def longstaff_schwartz_monte_carlo(
-    S0: np.ndarray,  
-    option_strike: float,
-    option_barrier: float,
-    risk_free_rate: float,
-    volatility: float, 
-    time_to_maturity: float,
-    n: int,
-    M: int,
-    method: str,
-    simulation_method: str,
-    num_of_strats: int
+    S0: np.ndarray,            # Wartość początkowa aktywa bazowego
+    option_strike: float,      # Cena wykonania opcji
+    option_barrier: float,     # Bariera
+    risk_free_rate: float,     # Stopa procentowa bez ryzyka
+    volatility: float,         # Zmienność
+    time_to_maturity: float,   # Czas do zapadnięcia opcji
+    n: int,                    # Liczba kroków czasowych (w GBM)
+    M: int,                    # Liczba trajektorii GBM
+    method: str,               # Metoda estymacji (dopuszczalne: 'CMC', 'SE', 'AE', 'CVE')
+    simulation_method: str,    # Metoda symulacji GBM (dopuszczalne: 'CMC', 'SE', 'AE')
+    num_of_strats: int         # Liczba strat dla metody SE
 ):
 
     def crude_gbm_simulator(

@@ -6,10 +6,15 @@
 Repozytorium zawiera główne pliki wykorzystane do realizacji jednego z dwóch projektów z przedmiotu *Wprowadzenie do symulacji i metod Monte Carlo* prowadzonego na Instytucie Matematycznym UWR.
 
 Zawartość repozytorium:
+
 *report.pdf* - raport zawierający dokładne omówienie treści projektu, wykorzystanych metod oraz uzyskanych wyników.
+
 *funkcje.py* - skrypt zawierający wszystkie funkcje wykorzystane do przeprowadzania symulacji Monte Carlo oraz wyznaczania wartości rozważanych opcji barierowych;
+
 *generowanie_danych.py* - skrypt generujący dane wykorzystane we wszystkich sześciu tabelach oraz sześciu wykresach znajdujących się w raporcie.
+
 *generowanie_wykresow.py* - skrypt generujący wszystkie sześć wykresów znajdujących się w raporcie.
+
 *Project 1 Description.pdf* - plik PDF zawierający formalny opis zadań wymaganych do wykonania w projekcie.
 
 
